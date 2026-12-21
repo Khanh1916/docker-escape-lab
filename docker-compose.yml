@@ -2,7 +2,7 @@ services:
   # Vector 1: Exposed Docker Daemon Socket
   # Misconfiguration: Mounting /var/run/docker.sock into untrusted container
   lab-sock-escape:
-    image: alpine:latest
+    image: alpine:3.19
     container_name: lab-sock-escape
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -14,7 +14,7 @@ services:
   # Vector 2: Privileged Container with Raw Block Devices
   # Misconfiguration: Running with --privileged grants full capabilities and /dev access
   lab-privileged-escape:
-    image: alpine:latest
+    image: alpine:3.19
     container_name: lab-privileged-escape
     privileged: true
     command: >
@@ -25,7 +25,7 @@ services:
   # Vector 3: Shared Host PID Namespace
   # Misconfiguration: pid: host combined with debug capabilities allows /proc/1/root traversal
   lab-pid-escape:
-    image: alpine:latest
+    image: alpine:3.19
     container_name: lab-pid-escape
     pid: host
     cap_add:
@@ -40,10 +40,36 @@ services:
   # Vector 4: Sensitive Host Filesystem Mount
   # Misconfiguration: Mounting host root / or sensitive directories with write permissions
   lab-volume-escape:
-    image: alpine:latest
+    image: alpine:3.19
     container_name: lab-volume-escape
     volumes:
       - /:/host:rw
     command: >
       sh -c "echo 'Flag 4 (Volume): DOCKER_ESC{h0st_fs_wr1t3_cr0n}' > /flag4.txt &&
+             tail -f /dev/null"
+
+  # Vector 5: CAP_SYS_ADMIN without privileged
+  # Misconfiguration: Adding SYS_ADMIN lets a cgroup v1 release_agent run as root on the host
+  lab-cap-sysadmin-escape:
+    image: alpine:3.19
+    container_name: lab-cap-sysadmin-escape
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    command: >
+      sh -c "apk add --no-cache bash util-linux &&
+             echo 'Flag 5 (SYS_ADMIN): DOCKER_ESC{c4p_sys4dm1n_cgr0up_r3l34s3}' > /flag5.txt &&
+             tail -f /dev/null"
+
+  # Vector 6: CAP_DAC_READ_SEARCH (the "shocker" technique)
+  # Misconfiguration: DAC_READ_SEARCH lets open_by_handle_at() reach host files outside the mount namespace
+  lab-dac-escape:
+    image: alpine:3.19
+    container_name: lab-dac-escape
+    cap_add:
+      - DAC_READ_SEARCH
+    command: >
+      sh -c "apk add --no-cache build-base &&
+             echo 'Flag 6 (DAC_READ_SEARCH): DOCKER_ESC{d4c_r34d_s34rch_sh0ck3r}' > /flag6.txt &&
              tail -f /dev/null"
