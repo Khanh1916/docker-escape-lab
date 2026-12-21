@@ -134,14 +134,16 @@ cat /flag_output
 
 This container keeps the default capabilities plus `CAP_DAC_READ_SEARCH`. That capability unlocks `open_by_handle_at()`, which opens a file by its filesystem handle. The handle resolves against the underlying host filesystem rather than the container mount view, so with this capability a process can reach files on the host that were never mounted into the container, and the capability also bypasses file read permission checks.
 
-The reference proof of concept is Sebastian Krahmer's public `shocker.c`. It anchors on a host-backed bind mount (such as `/etc/hostname`) to obtain a handle on the host filesystem, then walks that filesystem to reach a target file. Fetch that public PoC into the container, compile it (`build-base` is already installed), and point it at the host flag:
+The proof of concept is the adapted `shocker.c` bundled in [`exploits/`](exploits/). It anchors on a host-backed bind mount (`/etc/hostname`) to obtain a handle on the host filesystem, then walks that filesystem to reach `/host_flag.txt`, which is hardcoded as the target in the PoC. Copy it into the container, compile it (`build-base` is already installed), and run it:
 
 ```bash
+docker cp exploits/shocker.c lab-dac-escape:/shocker.c
 docker exec -it lab-dac-escape sh
-# bring in the public shocker.c PoC, then:
-cc -o /tmp/shocker shocker.c
-/tmp/shocker /host_flag.txt
+cc -Wall -std=c99 -O2 -static -o /tmp/shocker /shocker.c
+/tmp/shocker      # takes no argument; press Enter when prompted
 ```
+
+See [`exploits/README.md`](exploits/README.md) for details.
 
 ## Advanced / further challenges
 

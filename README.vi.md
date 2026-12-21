@@ -134,14 +134,16 @@ cat /flag_output
 
 Container này giữ nguyên capability mặc định và thêm `CAP_DAC_READ_SEARCH`. Capability này mở khóa `open_by_handle_at()`, hàm mở file theo handle của filesystem. Handle được phân giải dựa trên filesystem gốc của host thay vì theo mount view của container, nên với capability này một tiến trình có thể chạm tới file trên host vốn không hề được mount vào container, đồng thời bỏ qua luôn kiểm tra quyền đọc của file.
 
-PoC tham chiếu là file `shocker.c` công khai của Sebastian Krahmer. Nó bám vào một bind mount xuất phát từ host (ví dụ `/etc/hostname`) để lấy handle trên filesystem của host, rồi duyệt filesystem đó để chạm tới file mục tiêu. Nạp PoC công khai này vào container, biên dịch (`build-base` đã được cài sẵn), rồi trỏ tới host flag:
+PoC là file `shocker.c` (bản đã chỉnh cho lab) nằm sẵn trong thư mục [`exploits/`](exploits/). Nó bám vào một bind mount xuất phát từ host (`/etc/hostname`) để lấy handle trên filesystem của host, rồi duyệt filesystem đó để chạm tới `/host_flag.txt` — target được hardcode sẵn trong PoC. Copy file vào container, biên dịch (`build-base` đã được cài sẵn), rồi chạy:
 
 ```bash
+docker cp exploits/shocker.c lab-dac-escape:/shocker.c
 docker exec -it lab-dac-escape sh
-# nạp PoC shocker.c công khai vào, sau đó:
-cc -o /tmp/shocker shocker.c
-/tmp/shocker /host_flag.txt
+cc -Wall -std=c99 -O2 -static -o /tmp/shocker /shocker.c
+/tmp/shocker      # không nhận tham số; nhấn Enter khi được hỏi
 ```
+
+Xem thêm chi tiết trong [`exploits/README.md`](exploits/README.md).
 
 ## Thử thách nâng cao
 
