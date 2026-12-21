@@ -3,3 +3,7 @@
 tmp/
 .DS_Store
 Thumbs.db
+
+# Keep exploit sources out of the repository (Vector 6 drop-in)
+exploits/*.c
+exploits/shocker
