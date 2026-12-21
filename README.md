@@ -6,6 +6,7 @@ Docker Compose practice environment containing six intentionally misconfigured c
   <img src="https://img.shields.io/badge/Docker-20.10%2B-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
   <img src="https://img.shields.io/badge/Linux-Kernel_5.x%2B-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
   <img src="https://img.shields.io/badge/Security-Container_Escape-E95420?style=for-the-badge" alt="Security" />
+  <img src="https://img.shields.io/badge/Containers-6-7C3AED?style=for-the-badge" alt="Containers" />
   <img src="https://img.shields.io/badge/License-MIT-success?style=for-the-badge" alt="License MIT" />
 </p>
 
